@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+</head>
+<body>
+
+<div class="demo" id="demo">
+    Status bar height: <span id="value">…</span> px
+</div>
+<div class="toolbar">
+    <button class="back-button"  onclick="closeApp()" aria-label="Back">
+        <img src="static/images/icon_back.png" alt="icon" style="width: 20px; height: 20px; vertical-align: middle;"/>
+
+    </button>
+    <h1 class="title">My App</h1>
+    <button class="settings-button" onclick="openSettings()" aria-label="Settings"></button>
+</div>
+<div class="container">
+    <h2>Login</h2>TradeAd
+    <div id="message" class="message"></div>
+    <button type="submit" onclick="doLogin()">Login</button>
+    <form id="loginForm">
+        <input type="text" id="username" placeholder="Username1" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit" onclick="doLogin()">Login</button>
+    </form>
+</div>
+
+<script>
+    function closeApp() {
+         if(window.Android && window.Android.closeWebView) {
+           window.Android.closeWebView();
+         } else {
+           alert('Android interface not available');
+         }
+       }
+       function doLogin() {
+           const user = document.getElementById('username').value;
+           const pass = document.getElementById('password').value;
+           if (window.Android) {
+               window.Android.processCredentials(user, pass); // Calls your Kotlin interface
+           }
+       }
+   document.getElementById('loginForm').addEventListener('submit', async (e) => {
+       e.preventDefault();
+
+       const username = document.getElementById('username').value;
+       const password = document.getElementById('password').value;
+
+       const response = await fetch('/api/login', {
+           method: 'POST',
+           headers: {'Content-Type': 'application/json'},
+           body: JSON.stringify({username, password})
+       });
+
+       const data = await response.json();
+       const message = document.getElementById('message');
+
+       if (data.success) {
+           message.className = 'message success';
+           message.textContent = 'Login successful!';
+           message.style.display = 'block';
+
+           if (window.Android) {
+               window.Android.onLoginSuccess(data.token, data.username);
+           }
+       } else {
+           message.className = 'message error';
+           message.textContent = data.message;
+           message.style.display = 'block';
+       }
+   });
+</script>
+</body>
+</html>
